@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Marketplace - Recommendations</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .product {
+            background: white;
+            padding: 22px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .product h3 {
+            color: #2563eb;
+        }
+
+        .price {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .selected {
+            border-left: 5px solid #2563eb;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .back-button:hover {
+            background: #1d4ed8;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<header>
+    <h1>Smart Marketplace</h1>
+    <p>Intelligent Product Recommendation System</p>
+</header>
+
+<div class="container">
+
+    <h2>Selected Product</h2>
+
+    <div class="product selected">
+
+        <h3>{{ selected_product["title"] }}</h3>
+
+        <p>
+            Category:
+            {{ selected_product["category"] }}
+        </p>
+
+        <p class="price">
+            Price: ₹{{ selected_product["price"] }}
+        </p>
+
+        <p>
+            Available Stock:
+            {{ selected_product["stock"] }}
+        </p>
+
+    </div>
+
+    <h2>Recommended Products</h2>
+
+    <p>Similar products based on category and price.</p>
+
+    {% for product in recommendations %}
+
+    <div class="product">
+
+        <h3>{{ loop.index }}. {{ product["title"] }}</h3>
+
+        <p>
+            Category:
+            {{ product["category"] }}
+        </p>
+
+        <p class="price">
+            Price: ₹{{ product["price"] }}
+        </p>
+
+        <p>
+            Available Stock:
+            {{ product["stock"] }}
+        </p>
+
+    </div>
+
+    {% else %}
+
+    <div class="product">
+        <p>No similar products found.</p>
+    </div>
+
+    {% endfor %}
+
+    <a href="{{ url_for('home') }}" class="back-button">
+        Back to Marketplace
+    </a>
+
+</div>
+
+</body>
+</html>

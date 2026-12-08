@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Marketplace Analytics</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f5fa;
+            color: #222;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 25px 35px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        main {
+            padding: 25px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card, .chart-box {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px #00000012;
+        }
+
+        .card h3 {
+            color: #555;
+            margin-top: 0;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #1d4ed8;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-box {
+            min-height: 300px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #status {
+            color: #555;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Smart Marketplace</h1>
+    <p>Search Performance & Real-Time Analytics Dashboard</p>
+</header>
+
+<main>
+
+    <h2>Analytics Overview</h2>
+
+    <button onclick="loadAnalytics()">Refresh Analytics</button>
+    <span id="status">Loading analytics...</span>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Searches</h3>
+            <div class="number" id="totalSearches">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Baseline Average</h3>
+            <div class="number" id="baselineTime">0 ms</div>
+        </div>
+
+        <div class="card">
+            <h3>Optimized Average</h3>
+            <div class="number" id="optimizedTime">0 ms</div>
+        </div>
+
+    </div>
+
+    <div class="charts">
+
+        <div class="chart-box">
+            <h3>Average Search Response Time</h3>
+            <canvas id="timeChart"></canvas>
+        </div>
+
+        <div class="chart-box">
+            <h3>Search Count by Algorithm</h3>
+            <canvas id="countChart"></canvas>
+        </div>
+
+        <div class="chart-box">
+            <h3>Search Response Time History</h3>
+            <canvas id="historyChart"></canvas>
+        </div>
+
+    </div>
+
+</main>
+
+<script>
+
+let timeChart;
+let countChart;
+let historyChart;
+
+async function loadAnalytics() {
+
+    const status = document.getElementById("status");
+    status.textContent = "Loading...";
+
+    try {
+
+        const response = await fetch("/analytics-data");
+
+        if (!response.ok) {
+            throw new Error("Unable to load analytics data");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("totalSearches").textContent =
+            data.total_searches;
+
+        const baselineIndex = data.algorithms.indexOf("Baseline");
+        const optimizedIndex = data.algorithms.indexOf("Optimized");
+
+        document.getElementById("baselineTime").textContent =
+            baselineIndex >= 0
+            ? data.average_times[baselineIndex] + " ms"
+            : "No data";
+
+        document.getElementById("optimizedTime").textContent =
+            optimizedIndex >= 0
+            ? data.average_times[optimizedIndex] + " ms"
+            : "No data";
+
+        if (timeChart) timeChart.destroy();
+        if (countChart) countChart.destroy();
+        if (historyChart) historyChart.destroy();
+
+        timeChart = new Chart(
+            document.getElementById("timeChart"),
+            {
+                type: "bar",
+                data: {
+                    labels: data.algorithms,
+                    datasets: [{
+                        label: "Average response time (ms)",
+                        data: data.average_times
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            }
+        );
+
+        countChart = new Chart(
+            document.getElementById("countChart"),
+            {
+                type: "bar",
+                data: {
+                    labels: data.algorithms,
+                    datasets: [{
+                        label: "Number of searches",
+                        data: data.search_counts
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            }
+        );
+
+        historyChart = new Chart(
+            document.getElementById("historyChart"),
+            {
+                type: "line",
+                data: {
+                    labels: data.history_labels,
+                    datasets: [{
+                        label: "Response time (ms)",
+                        data: data.history_times,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            }
+        );
+
+        status.textContent = "Analytics updated successfully.";
+
+    } catch (error) {
+
+        status.textContent = "Error: " + error.message;
+    }
+}
+
+loadAnalytics();
+
+</script>
+
+</body>
+</html>

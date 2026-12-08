@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Marketplace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <div class="top-header">
+        <div class="logo">
+            smart<span>market</span>
+            <small>SEARCH · DISCOVER · SHOP</small>
+        </div>
+
+        <div class="delivery">
+            Delivering to<br><b>India ▼</b>
+        </div>
+
+        <form action="/" method="GET" class="search-form">
+            <input type="text" name="q"
+                   placeholder="Search Smart Marketplace"
+                   value="{{ query }}">
+            <button type="submit">⌕</button>
+        </form>
+
+        <div class="account">
+            Hello, Shopper<br><b>Explore products</b>
+        </div>
+
+        <a href="{{ url_for('view_cart') }}" class="cart">
+            🛒 {{ cart_count }} Cart
+        </a>
+    </div>
+
+    <nav>
+        <a href="/">☰ All Products</a>
+        <a href="/?category=Electronics">Electronics</a>
+        <a href="/?category=Laptops">Laptops</a>
+        <a href="/?category=Accessories">Accessories</a>
+        <a href="/?category=Books">Books</a>
+        <a href="/?category=Phones">Phones</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <div>
+        <p class="tagline">YOUR SMART SHOPPING DESTINATION</p>
+        <h1>Smart Marketplace Search<br>
+            and Real-Time Analytics System</h1>
+        <p>Search, discover and explore your complete product catalogue
+           with intelligent filters and inventory insights.</p>
+    </div>
+    <div class="hero-icon">🛍️</div>
+</section>
+
+<main id="products">
+
+    <div class="section-heading">
+        <div>
+            <h2>Shop all products</h2>
+            <p>Browse the catalogue and find the right product for you.</p>
+        </div>
+        <span class="status">1000 Product Catalogue</span>
+    </div>
+
+    <button class="all-products" onclick="window.location.href='/'">
+        All products
+    </button>
+
+    <div class="shop-layout">
+
+        <aside class="filters">
+            <h3>Filter by</h3>
+
+            <form action="/" method="GET">
+
+                <input type="hidden" name="q" value="{{ query }}">
+
+                <h4>Category</h4>
+
+                {% for category in ["Electronics", "Laptops", "Accessories", "Books", "Phones"] %}
+                <label>
+                    <input type="checkbox"
+                           name="category"
+                           value="{{ category }}"
+                           {% if category in selected_categories %}checked{% endif %}>
+                    {{ category }}
+                </label>
+                {% endfor %}
+
+                <hr>
+
+                <h4>Maximum Price</h4>
+
+                <input type="number" name="max_price"
+                       min="0" max="100000"
+                       value="{{ max_price }}">
+
+                <button type="submit">Apply Filters</button>
+
+            </form>
+        </aside>
+
+        <section class="catalogue">
+
+            <div class="catalogue-heading">
+                <h3>Recommended for you</h3>
+                <p>{{ products|length }} products found</p>
+            </div>
+
+            <div class="product-grid">
+
+                {% for product in products %}
+
+                <div class="product-card">
+
+                    <div class="product-image">🛍️</div>
+
+                    <h3>{{ product.title }}</h3>
+
+                    <p>{{ product.description }}</p>
+
+                    <h3>₹{{ product.price|int }}</h3>
+
+                    <p>Category: {{ product.category }}</p>
+                    <p>Stock: {{ product.stock }}</p>
+                    <p>Version: {{ product.version }}</p>
+
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}"
+                          method="POST">
+                        <button type="submit">Add to Cart</button>
+                    </form>
+
+                    <!-- PRODUCT RECOMMENDATION BUTTON -->
+                    <a href="{{ url_for('product_recommendations', product_id=product.id) }}"
+                       class="recommendation-btn">
+                        View Recommendations
+                    </a>
+
+                </div>
+
+                {% else %}
+
+                <p>No products found. Try another search.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+</body>
+</html>
