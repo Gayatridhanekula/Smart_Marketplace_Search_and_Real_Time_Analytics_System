@@ -3,3 +3,6 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+session30_inspection.txt
+session36_class_inspection.txt
